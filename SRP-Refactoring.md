@@ -1,0 +1,36 @@
+# Refactoring Solutions: Applying the Single Responsibility Principle (SRP) to a Blackjack Game
+
+This document provides solutions to the SRP refactoring exercise for the Blackjack game. It includes specific implementations and explanations for improving the codebase by separating responsibilities into distinct classes and utilities.
+
+---
+
+## Refactoring the `Human` Class
+
+### Problem
+The `Human` class mixes responsibilities:
+- Managing the player’s hand of cards.
+- Implementing game-specific logic, such as dynamically adjusting the value of an Ace.
+
+### Solution
+Separate the game logic into a utility class `CardRules` while keeping `Human` focused on managing cards.
+
+#### Refactored Code
+```cpp
+// CardRules.hpp
+class CardRules {
+public:
+    static int getCardValue(const Card& card, int currentSum);
+};
+
+// CardRules.cpp
+int CardRules::getCardValue(const Card& card, int currentSum) {
+    if (card.getNumber() > 10) return 10;  // Face cards
+    if (card.getNumber() == 1) return (currentSum + 11 > 21) ? 1 : 11;  // Ace
+    return card.getNumber();
+}
+
+// Human.cpp (Modified)
+void Human::addCard(Card c) {
+    hand.push_back(c);
+    sum += CardRules::getCardValue(c, sum);
+}
