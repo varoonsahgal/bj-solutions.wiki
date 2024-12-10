@@ -34,3 +34,7 @@ void Human::addCard(Card c) {
     hand.push_back(c);
     sum += CardRules::getCardValue(c, sum);
 }
+
+# Benefits
+* The Human class now focuses on managing the hand and delegating game-specific logic to CardRules.
+* Easier to modify rules for Ace handling or card values without affecting Human.
