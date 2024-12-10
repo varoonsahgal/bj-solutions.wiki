@@ -34,7 +34,51 @@ void Human::addCard(Card c) {
     hand.push_back(c);
     sum += CardRules::getCardValue(c, sum);
 }
+```
 
 # Benefits
 * The Human class now focuses on managing the hand and delegating game-specific logic to CardRules.
 * Easier to modify rules for Ace handling or card values without affecting Human.
+
+
+## Refactoring the Deck Class
+
+### Problem
+The Deck class manages both:
+
+* Deck initialization.
+* Shuffling logic.
+
+Solution
+Introduce a Shuffler utility class to handle shuffling.
+
+
+```cpp
+// Shuffler.hpp
+class Shuffler {
+public:
+    template <typename T>
+    static void shuffle(T& container);
+};
+
+// Shuffler.cpp
+template <typename T>
+void Shuffler::shuffle(T& container) {
+    std::random_device rd;
+    std::mt19937 g(rd());
+    std::shuffle(container.begin(), container.end(), g);
+}
+
+// Deck.cpp (Modified)
+void Deck::initializeDeck() {
+    deck.clear();
+    char suits[4] = {'S', 'H', 'D', 'C'};
+    for (char suit : suits) {
+        for (int i = 1; i <= 13; ++i) {
+            deck.emplace_back(i, suit);
+        }
+    }
+    Shuffler::shuffle(deck);
+}
+
+```
